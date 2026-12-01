@@ -4,6 +4,34 @@ import { useStore } from '@/store/useStore';
 import { useTranslation } from '@/lib/i18n';
 import { useRouter } from 'next/navigation';
 
+type GoogleAddressComponent = {
+  long_name: string;
+  types: string[];
+};
+
+type GoogleGeocodingResponse = {
+  status: string;
+  results: Array<{ address_components: GoogleAddressComponent[] }>;
+};
+
+function isGoogleGeocodingResponse(value: unknown): value is GoogleGeocodingResponse {
+  if (!value || typeof value !== 'object') return false;
+  const candidate = value as Record<string, unknown>;
+  if (typeof candidate.status !== 'string' || !Array.isArray(candidate.results)) return false;
+
+  return candidate.results.every((result: unknown) => {
+    if (!result || typeof result !== 'object') return false;
+    const components = (result as Record<string, unknown>).address_components;
+    return Array.isArray(components) && components.every((component: unknown) => {
+      if (!component || typeof component !== 'object') return false;
+      const item = component as Record<string, unknown>;
+      return typeof item.long_name === 'string'
+        && Array.isArray(item.types)
+        && item.types.every((type: unknown) => typeof type === 'string');
+    });
+  });
+}
+
 export default function RegionPage() {
   const setRegion = useStore((state) => state.setRegion);
   const region = useStore((state) => state.region);
@@ -35,23 +63,21 @@ export default function RegionPage() {
           const res = await fetch(`https://maps.googleapis.com/maps/api/geocode/json?latlng=${latitude},${longitude}&key=${apiKey}`, {
             signal: controller.signal,
           });
-          const data = await res.json();
-          
-          if (data && data.results && data.results.length > 0) {
-            const addressComponents = data.results[0].address_components;
-            
-            const getComponent = (types: string[]) => 
-              addressComponents.find((c: any) => types.some(t => c.types.includes(t)))?.long_name || '';
-
-            const detectedRegion = {
-              country: getComponent(['country']),
-              state: getComponent(['administrative_area_level_1']),
-              district: getComponent(['administrative_area_level_2', 'locality'])
-            };
-            setRegion(detectedRegion);
-          } else {
-            throw new Error("No results found");
+          const payload: unknown = await res.json();
+          if (!res.ok || !isGoogleGeocodingResponse(payload) || payload.status !== 'OK' || payload.results.length === 0) {
+            throw new Error("Geocoding request did not return a valid result");
           }
+
+          const addressComponents = payload.results[0]?.address_components ?? [];
+          const getComponent = (types: string[]) =>
+            addressComponents.find((component) => types.some((type) => component.types.includes(type)))?.long_name ?? '';
+
+          const detectedRegion = {
+            country: getComponent(['country']),
+            state: getComponent(['administrative_area_level_1']),
+            district: getComponent(['administrative_area_level_2', 'locality'])
+          };
+          setRegion(detectedRegion);
         } catch {
           setError("Precision detection failed. Using approximate region.");
           // Fallback to basic detection if Google fails (e.g. key issues)
