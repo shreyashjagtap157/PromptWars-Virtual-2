@@ -138,3 +138,9 @@ If you deploy to another project or region, replace the `project` and `region` v
 ---
 
 **Built with pride for PromptWars Virtual 2.**
+
+## Collaboration and licensing status
+
+This repository has no root project licence at the reviewed revision. No general open-source permission to use, modify or redistribute the project should be inferred from its public availability. Until the owner selects and publishes an appropriate licence and contributor terms, please use issues for review and discussion only; do not submit code, documentation, assets or data intended for redistribution.
+
+The current app provides election-process information. Contributions to roadmaps, translations, localization and accessibility require verifiable official-source citations, jurisdiction and effective-date metadata, and independent human review. Do not add unsupported election deadlines, eligibility rules, polling locations or voting procedures. See [CONTRIBUTING.md](CONTRIBUTING.md) and [docs/LICENSING_STATUS.md](docs/LICENSING_STATUS.md).
