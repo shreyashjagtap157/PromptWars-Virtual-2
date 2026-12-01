@@ -60,7 +60,7 @@ export const ReaderControls = memo(function ReaderControls({ text }: { text: str
       {translatedText && (
         <div className="bg-surface-container-low p-4 rounded-xl border border-outline-variant/10 animate-in fade-in slide-in-from-top-2 duration-300">
           <p className="text-sm font-body-md text-on-surface leading-relaxed italic">
-            "{translatedText}"
+            &ldquo;{translatedText}&rdquo;
           </p>
         </div>
       )}

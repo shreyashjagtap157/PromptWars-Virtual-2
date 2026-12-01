@@ -53,7 +53,7 @@ export const GoogleAnalytics = ({ GA_MEASUREMENT_ID }: { GA_MEASUREMENT_ID: stri
 // Add gtag to window object for TypeScript
 declare global {
     interface Window {
-        gtag: (command: string, id: string, config?: any) => void;
-        dataLayer: any[];
+        gtag: (command: string, id: string, config?: Record<string, unknown>) => void;
+        dataLayer: unknown[];
     }
 }

@@ -14,7 +14,7 @@ describe('ReaderControls', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    (useTTS as any).mockReturnValue({
+    vi.mocked(useTTS).mockReturnValue({
       speak: mockSpeak,
       stop: mockStop,
       isSpeaking: false,
@@ -29,7 +29,7 @@ describe('ReaderControls', () => {
   });
 
   it('should render "Stop" button when speaking', () => {
-    (useTTS as any).mockReturnValue({
+    vi.mocked(useTTS).mockReturnValue({
       speak: mockSpeak,
       stop: mockStop,
       isSpeaking: true,
@@ -47,7 +47,7 @@ describe('ReaderControls', () => {
   });
 
   it('should call stop when "Stop" is clicked', () => {
-    (useTTS as any).mockReturnValue({
+    vi.mocked(useTTS).mockReturnValue({
       speak: mockSpeak,
       stop: mockStop,
       isSpeaking: true,
@@ -59,7 +59,7 @@ describe('ReaderControls', () => {
   });
 
   it('should render nothing if TTS is not supported', () => {
-    (useTTS as any).mockReturnValue({
+    vi.mocked(useTTS).mockReturnValue({
       speak: mockSpeak,
       stop: mockStop,
       isSpeaking: false,
